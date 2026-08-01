@@ -10,9 +10,9 @@ type Props = {
 };
 
 const FILL: Record<NonNullable<Props["state"]>, string> = {
-  idle: "bg-ink-faint",
-  active: "bg-sector-ylw",
-  clear: "bg-sector-grn",
+  idle: "bg-fg-dim",
+  active: "bg-caution",
+  clear: "bg-signal",
 };
 
 export function SectorBar({ progress, state = "idle", className = "" }: Props) {
@@ -25,7 +25,7 @@ export function SectorBar({ progress, state = "idle", className = "" }: Props) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped * 100)}
-      className={`h-[3px] w-full overflow-hidden bg-float ${className}`.trim()}
+      className={`h-[3px] w-full overflow-hidden bg-fg/10 ${className}`.trim()}
     >
       {/* scaleX rather than width — transform only, never layout. */}
       <motion.div

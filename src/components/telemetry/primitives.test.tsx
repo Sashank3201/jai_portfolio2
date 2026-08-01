@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockMatchMedia } from "../../test/matchMedia";
-import { Delta } from "./Delta";
 import { Readout } from "./Readout";
 import { SectorBar } from "./SectorBar";
+import { LocalClock, SessionTimer } from "./SessionClock";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -29,25 +29,23 @@ describe("SectorBar", () => {
 
 describe("Readout", () => {
   it("renders its label and value", () => {
-    render(<Readout label="Sector 1">24.118</Readout>);
-    expect(screen.getByText("Sector 1")).toBeInTheDocument();
-    expect(screen.getByText("24.118")).toBeInTheDocument();
+    render(<Readout label="Session">0:04.120</Readout>);
+    expect(screen.getByText("Session")).toBeInTheDocument();
+    expect(screen.getByText("0:04.120")).toBeInTheDocument();
   });
 });
 
-describe("Delta", () => {
-  it("reads a gain as positive", () => {
-    render(<Delta value={0.042} decimals={3} />);
-    expect(screen.getByText("▲ +0.042")).toBeInTheDocument();
+// These replaced the hero's invented "38 shipped" / "7 years" counters. The
+// point of the swap is that every number on the page is now derived from the
+// visitor's own session, so the tests assert shape rather than a fixed value.
+describe("session telemetry", () => {
+  it("renders a lap-style elapsed timer", () => {
+    render(<SessionTimer />);
+    expect(screen.getByText(/^\d+:\d{2}\.\d{3}$/)).toBeInTheDocument();
   });
 
-  it("reads a loss as negative", () => {
-    render(<Delta value={-0.042} decimals={3} />);
-    expect(screen.getByText("▼ -0.042")).toBeInTheDocument();
-  });
-
-  it("reads zero as neutral", () => {
-    render(<Delta value={0} decimals={3} />);
-    expect(screen.getByText("— 0.000")).toBeInTheDocument();
+  it("renders a zero-padded local clock", () => {
+    render(<LocalClock />);
+    expect(screen.getByText(/^\d{2}:\d{2}:\d{2}$/)).toBeInTheDocument();
   });
 });
