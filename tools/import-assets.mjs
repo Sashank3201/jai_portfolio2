@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const UPLOADS = path.resolve(HERE, '..', 'uploads');
+const UPLOADS = path.resolve(HERE, '..', 'public', 'uploads');
 const SRC = process.argv[2] || 'C:/Users/sasha/Downloads';
 
 // name -> [width, height] as used by index.html.

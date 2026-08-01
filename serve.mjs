@@ -27,8 +27,8 @@ const TYPES = {
 // paste.html posts clipboard images here. Fixed destinations only — the slot
 // name picks the file, so no caller-supplied path ever reaches the filesystem.
 const SLOTS = {
-  hero: 'uploads/pasted-1784785851193-0.png',
-  about: 'uploads/pasted-1784802537192-0.png',
+  hero: 'public/uploads/pasted-1784785851193-0.png',
+  about: 'public/uploads/pasted-1784802537192-0.png',
 };
 
 http.createServer((req, res) => {
