@@ -1,0 +1,7 @@
+node_modules/
+dist/
+temporary screenshots/
+.vite/
+
+# Vendored by `npx impeccable install` — reinstallable, not source.
+.claude/skills/
