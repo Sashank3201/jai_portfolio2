@@ -8,7 +8,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative scroll-mt-[70px] overflow-hidden bg-raised px-5 pt-28 sm:px-8 lg:px-16"
+      className="relative scroll-mt-[70px] overflow-hidden bg-raised px-5 pb-24 pt-28 sm:px-8 lg:px-16"
     >
       <div aria-hidden="true" className="grid-rule pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1280px]">
@@ -35,7 +35,8 @@ export function Contact() {
                 ▸
               </span>
             </a>
-            <div className="font-data flex gap-6 text-xs uppercase tracking-[0.16em] text-ink-faint">
+            {/* ink-dim, not ink-faint: faint on raised is ~2.4:1 and fails AA. */}
+            <div className="font-data flex gap-6 text-xs uppercase tracking-[0.16em] text-ink-dim">
               {socials.map((s) => (
                 <span key={s}>{s}</span>
               ))}

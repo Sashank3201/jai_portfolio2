@@ -39,6 +39,10 @@
 
   ::selection { background: var(--color-hot); color: var(--color-ink); }
 
+  /* On elements carrying `transition-colors`, Tailwind includes outline-color
+     in the transitioned properties, so this ring fades in over that duration
+     rather than appearing instantly. Verified by tools/verify-a11y.mjs, which
+     samples after the transition settles. */
   :focus-visible {
     outline: 2px solid var(--color-hot);
     outline-offset: 3px;

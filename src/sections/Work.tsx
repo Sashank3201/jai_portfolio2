@@ -33,9 +33,16 @@ export function Work() {
                     height={item.cover.h}
                     className="h-full w-full object-cover transition-transform duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
+                  {/* Two layers, per the project image rule: a multiply colour
+                      treatment pulls the image into the carbon world, then a
+                      gradient seats it against the card below. */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-carbon/60 to-transparent"
+                    className="absolute inset-0 bg-carbon/40 mix-blend-multiply"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-carbon via-carbon/25 to-transparent"
                   />
                   <span className="font-data absolute left-2.5 top-2.5 z-[2] bg-ink px-2 py-1 text-[10px] tracking-[0.16em] text-carbon">
                     {item.index}

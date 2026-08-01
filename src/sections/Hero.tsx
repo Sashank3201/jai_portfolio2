@@ -42,8 +42,8 @@ export function Hero() {
 
           <Reveal delay={0.09}>
             <h1 className="font-display uppercase leading-[1.02] tracking-[-0.03em]">
-              <span className="block text-[clamp(64px,9.4vw,148px)]">Jai</span>
-              <span className="block text-[clamp(64px,9.4vw,148px)] text-hot">Karthik</span>
+              <span className="block text-[clamp(44px,9.4vw,148px)]">Jai</span>
+              <span className="block text-[clamp(44px,9.4vw,148px)] text-hot">Karthik</span>
             </h1>
           </Reveal>
 
