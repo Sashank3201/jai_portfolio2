@@ -74,15 +74,15 @@ export function Capabilities() {
   return (
     <section
       id="capabilities"
-      className="relative scroll-mt-24 overflow-hidden bg-bg-2 px-5 py-24 sm:px-8 lg:pl-[210px] lg:pr-16"
+      className="rail relative scroll-mt-24 overflow-hidden bg-bg-2 py-24"
     >
       <div aria-hidden="true" className="grid-rule pointer-events-none absolute inset-0 opacity-60" />
 
-      <div className="relative mx-auto max-w-[1560px]">
+      <div className="relative">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div>
             <Reveal>
-              <p className="font-data mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-livery">
+              <p className="font-data mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-fg-dim">
                 <span aria-hidden="true" className="h-px w-10 bg-livery" />
                 02 — Setup Sheet
               </p>
@@ -93,8 +93,19 @@ export function Capabilities() {
               lineClassName="text-[clamp(46px,7.2vw,116px)]"
             />
           </div>
-          <Reveal delay={0.12}>
-            <p className="font-data max-w-[30ch] text-[10px] uppercase leading-relaxed tracking-[0.18em] text-fg-dim">
+          <Reveal delay={0.12} className="max-w-[34ch]">
+            {/* Relocated from the hero, where three bordered chips were three
+                of the ten blocks that made it feel dense. They index the rows
+                below, so this is where they were always pointing. */}
+            <ul className="font-data mb-5 flex flex-wrap gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.18em] text-fg-dim">
+              {rows.map((row) => (
+                <li key={row.n} className="flex items-baseline gap-2">
+                  <span className="font-tower text-[13px] text-fg">{row.n}</span>
+                  {row.title}
+                </li>
+              ))}
+            </ul>
+            <p className="font-data text-[10px] uppercase leading-relaxed tracking-[0.18em] text-fg-dim">
               Compound denotes character, not skill level — soft is the
               experimental end, hard is what survives three product teams.
             </p>

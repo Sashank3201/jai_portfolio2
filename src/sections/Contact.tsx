@@ -16,7 +16,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative isolate scroll-mt-24 overflow-hidden bg-carbon px-5 pb-24 pt-32 text-ink sm:px-8 lg:pl-[210px] lg:pr-16"
+      className="rail relative isolate scroll-mt-24 overflow-hidden bg-carbon pb-24 pt-32 text-ink"
     >
       <div aria-hidden="true" className="grid-rule absolute inset-0 opacity-50" />
       <div
@@ -25,9 +25,9 @@ export function Contact() {
       />
       <div aria-hidden="true" className="grain absolute inset-0 opacity-50" />
 
-      <div className="relative mx-auto max-w-[1560px]">
+      <div className="relative">
         <Reveal>
-          <p className="font-data mb-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-livery">
+          <p className="font-data mb-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-fg-dim">
             <span aria-hidden="true" className="h-px w-10 bg-livery" />
             04 — Podium
           </p>

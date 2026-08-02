@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { Footer } from "./components/layout/Footer";
 import { Nav } from "./components/layout/Nav";
-import { SpeedTrace } from "./components/layout/SpeedTrace";
 import { TimingTower, TowerBarMobile } from "./components/layout/TimingTower";
 import { CursorReticle } from "./components/ui/CursorReticle";
 import { Divider } from "./components/ui/Divider";
@@ -42,8 +41,10 @@ export default function App() {
       <SmoothScroll />
       <ThemeDriver targetRef={dayRef} />
 
+      {/* Two chrome layers, not four. The right-edge speed trace and the hero's
+          timing bar both went — four simultaneous instrument overlays read as
+          clutter rather than as instrumentation. */}
       <TimingTower />
-      <SpeedTrace />
 
       {/* Fixed, not sticky. A sticky header sits in normal flow, so it pushed
           the hero down by its own 61px — and a `min-h-[100svh]` hero starting

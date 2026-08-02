@@ -41,7 +41,7 @@ function WorkHeader({ className }: { className?: string }) {
   return (
     <div className={className}>
       <Reveal>
-        <p className="font-data mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-livery">
+        <p className="font-data mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-fg-dim">
           <span aria-hidden="true" className="h-px w-10 bg-livery" />
           03 — Race
         </p>
@@ -91,7 +91,7 @@ function WorkPinned() {
       style={{ height: `calc(100vh + ${travel}px)` }}
     >
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <div className="px-5 pb-10 sm:px-8 lg:pl-[210px] lg:pr-16">
+        <div className="rail pb-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <WorkHeader />
             <Reveal delay={0.12}>
@@ -107,7 +107,7 @@ function WorkPinned() {
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex w-max gap-8 px-5 sm:px-8 lg:pl-[210px] lg:pr-16"
+            className="rail flex w-max gap-8"
           >
             {work.map((item) => (
               <WorkCard key={item.slug} item={item} className="w-[min(74vw,560px)]" />
@@ -121,7 +121,7 @@ function WorkPinned() {
               leaves the rail rather than colliding with the chrome. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-[190px] bg-[linear-gradient(to_right,var(--color-bg)_38%,transparent)] lg:block"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-[var(--rail-l)] bg-[linear-gradient(to_right,var(--color-bg)_38%,transparent)] lg:block"
           />
         </div>
       </div>
@@ -133,9 +133,9 @@ function WorkStacked() {
   return (
     <section
       id="work"
-      className="relative scroll-mt-24 px-5 py-24 sm:px-8 lg:pl-[210px] lg:pr-16"
+      className="rail relative scroll-mt-24 py-24"
     >
-      <div className="mx-auto max-w-[1560px]">
+      <div>
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <WorkHeader />
           <Reveal delay={0.12}>
@@ -230,7 +230,7 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
               {item.index}
             </span>
           </div>
-          <p className="font-data mt-2.5 text-[10px] uppercase tracking-[0.2em] text-livery">
+          <p className="font-data mt-2.5 text-[10px] uppercase tracking-[0.2em] text-fg-dim">
             {item.category} <span className="px-1 text-fg-dim opacity-50">/</span>{" "}
             <span className="text-fg-dim">{item.year}</span>
           </p>
