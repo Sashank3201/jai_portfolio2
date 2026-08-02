@@ -59,6 +59,52 @@ const browser = await puppeteer.launch({ args: ["--no-sandbox", "--disable-setui
   // The speed-trace assertion was dropped with the component. Keeping it would
   // have passed forever without testing anything.
   check("Cursor reticle is absent", r.reticle === false);
+
+  // The wind tunnel must render a real static frame, not a blank rectangle:
+  // reduced motion asks for no animation, not for no content.
+  const tunnel = await page.evaluate(() => {
+    const canvas = document.querySelector("canvas[data-windtunnel]");
+    if (!canvas) return null;
+    const ctx = canvas.getContext("2d");
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let lit = 0;
+    // Count pixels meaningfully brighter than the carbon ground.
+    for (let i = 0; i < data.length; i += 4 * 37) {
+      if (data[i] > 30 || data[i + 1] > 30 || data[i + 2] > 30) lit++;
+    }
+    return { mode: canvas.dataset.windtunnel, lit, sampled: data.length / (4 * 37) };
+  });
+
+  check("Wind tunnel is in static mode", tunnel?.mode === "static", tunnel?.mode);
+  check(
+    "Wind tunnel still draws a real streamline frame",
+    (tunnel?.lit ?? 0) > 200,
+    `${tunnel?.lit} lit of ${Math.round(tunnel?.sampled ?? 0)} sampled`
+  );
+
+  // No rAF loop may be running under reduced motion.
+  const framesWhileReduced = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let n = 0;
+        const original = window.requestAnimationFrame;
+        window.requestAnimationFrame = function (cb) {
+          n++;
+          return original.call(window, cb);
+        };
+        setTimeout(() => {
+          window.requestAnimationFrame = original;
+          resolve(n);
+        }, 700);
+      })
+  );
+  // Motion's own loop ticks regardless; the tunnel adds ~42 frames in 700ms if
+  // it is running, so a low count means it genuinely never started.
+  check(
+    "Wind tunnel runs no animation loop under reduced motion",
+    framesWhileReduced < 15,
+    `${framesWhileReduced} rAF calls in 700ms`
+  );
   check("Smooth scrolling is off", r.scrollBehavior === "auto", r.scrollBehavior);
 
   // The world must snap, not ramp, so mid-boundary should never be a blend.
@@ -170,6 +216,104 @@ const browser = await puppeteer.launch({ args: ["--no-sandbox", "--disable-setui
     "world is only ever mid-transition behind a full-viewport divider",
     inFlight.length === 0,
     inFlight.length ? `uncovered at ${JSON.stringify(inFlight.slice(0, 4))}` : "fully covered"
+  );
+
+  // --- Hero copy over the live canvas -------------------------------------
+  // Nominal background colours mean nothing here: the tunnel is animating
+  // behind the text and its brightness moves. Sample what is actually composited
+  // beneath each element, repeatedly, and judge the worst frame.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await new Promise((r) => setTimeout(r, 900));
+
+  const overCanvas = await page.evaluate(async () => {
+    // Explicit `data-hero` hooks, not class selectors. A `.max-w-[46ch]`
+    // selector here silently matched a Work card far below the fold and
+    // reported a meaningless 1.00 — a test that measures the wrong element is
+    // worse than no test.
+    const targets = [
+      ["tagline", document.querySelector('[data-hero="tagline"]')],
+      ["disciplines", document.querySelector('[data-hero="disciplines"]')],
+    ];
+    const missing = targets.filter(([, el]) => !el).map(([label]) => label);
+    if (missing.length) return { missing };
+
+    const canvas = document.querySelector("canvas[data-windtunnel]");
+    const ctx = canvas.getContext("2d");
+    const sx = canvas.width / canvas.getBoundingClientRect().width;
+    const sy = canvas.height / canvas.getBoundingClientRect().height;
+
+    const worst = {};
+    // Sample across ~1.5s so a bright streak passing behind the copy is caught.
+    for (let pass = 0; pass < 10; pass++) {
+      for (const [label, el] of targets) {
+        const r = el.getBoundingClientRect();
+        const px = ctx.getImageData(
+          Math.max(0, Math.round(r.left * sx)),
+          Math.max(0, Math.round(r.top * sy)),
+          Math.max(1, Math.round(r.width * sx)),
+          Math.max(1, Math.round(r.height * sy))
+        ).data;
+        // Brightest pixel behind the text is the worst case for light copy.
+        let maxLum = 0;
+        for (let i = 0; i < px.length; i += 4 * 13) {
+          const l = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+          if (l > maxLum) maxLum = l;
+        }
+        const colour = getComputedStyle(el).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+        worst[label] = Math.max(worst[label] ?? 0, maxLum);
+        worst[`${label}:colour`] = colour;
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return worst;
+  });
+
+  const lum = (c) => {
+    const f = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  };
+
+  check(
+    "hero contrast targets all resolve",
+    !overCanvas.missing,
+    overCanvas.missing ? `missing: ${overCanvas.missing.join(", ")}` : "found"
+  );
+
+  for (const key of Object.keys(overCanvas).filter(
+    (k) => k !== "missing" && !k.includes(":colour")
+  )) {
+    const bgLum = lum([overCanvas[key], overCanvas[key], overCanvas[key]]);
+    const fgLum = lum(overCanvas[`${key}:colour`]);
+    const [hi, lo] = [fgLum, bgLum].sort((a, b) => b - a);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    check(`hero: "${key}" clears 4.5:1 over the brightest canvas frame`, ratio >= 4.5, ratio.toFixed(2));
+  }
+
+  // The particle sim must not keep running once the hero is gone — this page is
+  // long, and a loop burning frames behind the footer is a battery bug.
+  const offscreenFrames = await page.evaluate(async () => {
+    window.scrollTo(0, document.body.scrollHeight);
+    await new Promise((r) => setTimeout(r, 1200));
+    return new Promise((resolve) => {
+      let n = 0;
+      const original = window.requestAnimationFrame;
+      window.requestAnimationFrame = function (cb) {
+        n++;
+        return original.call(window, cb);
+      };
+      setTimeout(() => {
+        window.requestAnimationFrame = original;
+        resolve(n);
+      }, 700);
+    });
+  });
+  check(
+    "Wind tunnel stops once the hero scrolls out of view",
+    offscreenFrames < 15,
+    `${offscreenFrames} rAF calls in 700ms`
   );
 
   await page.close();

@@ -49,10 +49,10 @@ for (const vp of VIEWPORTS) {
     errors.push(`[${vp.name}] ${r.failure()?.errorText} ${r.url().slice(0, 90)}`)
   );
 
-  await page.goto("http://localhost:3000", { waitUntil: "networkidle2" });
+  await page.goto("http://localhost:3000", { waitUntil: "load", timeout: 90000 });
   // Skip the intro; it is verified separately and would mask every stop.
   await page.evaluate(() => sessionStorage.setItem("jk.ignition.seen", "1"));
-  await page.reload({ waitUntil: "networkidle2" });
+  await page.reload({ waitUntil: "load", timeout: 90000 });
   await new Promise((r) => setTimeout(r, 900));
 
   for (const [name, resolver] of STOPS) {

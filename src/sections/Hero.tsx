@@ -1,61 +1,79 @@
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { WindTunnel, type TunnelState } from "../components/hero/WindTunnel";
 import { SessionTimer } from "../components/telemetry/SessionClock";
 import { Magnetic } from "../components/ui/Magnetic";
+import { site } from "../content/site";
 import { ClipReveal } from "../motion/ClipReveal";
 import { duration, ease, spring } from "../motion/tokens";
 import { useReducedMotion } from "../motion/useReducedMotion";
 
+const disciplines = [
+  { n: "01", label: "Interface Design" },
+  { n: "02", label: "Frontend Engineering" },
+  { n: "03", label: "Applied AI" },
+];
+
 /**
- * MONUMENT.
+ * The hero sits over a live aerodynamic flow field. The section behind the name
+ * is a real Joukowski aerofoil and the streamlines are the analytic solution
+ * for flow around it, so the colour that reads as "fast" is genuinely where the
+ * air accelerates.
  *
- * The name is the object; everything else is a caption to it. The previous
- * hero carried ten content blocks, four chrome layers and five stacked
- * background layers, and the result read as dense rather than confident.
- * This one carries five things and one background.
- *
- * What left, and where it went: the tagline moved to About, the three
- * discipline chips to the Setup Sheet, the blueprint figure to About as a
- * second plate, and the four-value telemetry bar down to a single live
- * session clock in the corner. Nothing was deleted for its own sake.
+ * That choice ties the page together rather than decorating it: every work
+ * cover in `ui/BlueprintCover.tsx` draws a NACA section, and this is those
+ * sections in a wind tunnel.
  */
 export function Hero() {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  const [tunnel, setTunnel] = useState<TunnelState>({ kmh: 248, aoa: 5.2 });
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
-
-  // One gesture on exit, not three. The page moves past the monument.
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "-10%"]);
   const fade = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
 
-  // Entrance beats. Held here rather than scattered through the tree so the
-  // choreography can be read in one place.
-  const beat = { line: 0.15, name: 0.3, mark: 0.95, meta: 1.05, corner: 1.35 };
+  const beat = { line: 0.15, name: 0.3, mark: 0.95, meta: 1.0, tail: 1.2, corner: 1.4 };
 
   return (
     <section
       ref={ref}
       className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-carbon text-ink"
     >
-      {/* One background layer. A single vignette plus the rail-aligned
-          lattice, both barely there — the type does the work. */}
+      <WindTunnel className="absolute inset-0 -z-20 h-full w-full" onState={setTunnel} />
+
+      {/* Scrim — directional, not a blanket. An even wash heavy enough to
+          protect the copy also erased the flow field it was protecting it from.
+          This keeps weight over the upper-left where the type lives and lets
+          the lower-right, where the section sits, stay legible as air. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_50%_0%,rgba(225,6,0,0.07)_0%,transparent_58%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(8,9,11,0.93)_0%,rgba(8,9,11,0.82)_34%,rgba(8,9,11,0.45)_62%,rgba(8,9,11,0.18)_100%)]"
       />
-      <div aria-hidden="true" className="grid-rule absolute inset-0 -z-10 opacity-45" />
-      <div aria-hidden="true" className="grain absolute inset-0 -z-10 opacity-40" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(8,9,11,0.85)_0%,transparent_22%,transparent_74%,rgba(8,9,11,0.55)_100%)]"
+      />
+      {/* Anchored to the copy column specifically. A global scrim strong enough
+          for this job washed the whole field out; this one only darkens the
+          ~45% of the frame the text actually occupies. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(58%_46%_at_16%_72%,rgba(8,9,11,0.95)_0%,rgba(8,9,11,0.78)_46%,transparent_78%)]"
+      />
+      <div aria-hidden="true" className="grid-rule absolute inset-0 -z-10 opacity-25" />
+      <div aria-hidden="true" className="grain absolute inset-0 -z-10 opacity-35" />
 
       <motion.div
-        className="rail relative w-full"
+        className="rail relative w-full py-24"
         style={reduced ? undefined : { y, opacity: fade }}
       >
         {/* --- Eyebrow row ------------------------------------------------ */}
         <motion.div
-          className="font-data mb-10 flex items-baseline justify-between gap-6 text-[10px] uppercase tracking-[0.32em] text-ink-dim sm:mb-14"
+          className="font-data mb-8 flex items-baseline justify-between gap-6 text-[10px] uppercase tracking-[0.32em] text-ink-dim sm:mb-11"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: duration.sectional, ease: ease.entrance, delay: beat.line }}
@@ -67,8 +85,7 @@ export function Hero() {
           </span>
         </motion.div>
 
-        {/* --- The monument ----------------------------------------------- */}
-        {/* Ink-white. The only red here is the leading run of the start line. */}
+        {/* --- The name ---------------------------------------------------- */}
         <ClipReveal
           as="h1"
           lines={["Jai", "Karthik"]}
@@ -78,13 +95,9 @@ export function Hero() {
         />
 
         {/* --- Start line -------------------------------------------------- */}
-        {/* The red mark and the rule are one element, not two. Floated on its
-            own beneath the name, a detached red block read as a stray shape;
-            as the leading run of the line it reads as a start marker, which is
-            what it was always meant to be. */}
         <motion.div
           aria-hidden="true"
-          className="mt-10 flex origin-left items-center sm:mt-12"
+          className="mt-9 flex origin-left items-center"
           initial={reduced ? { opacity: 0 } : { scaleX: 0 }}
           animate={reduced ? { opacity: 1 } : { scaleX: 1 }}
           transition={
@@ -102,9 +115,14 @@ export function Hero() {
           <span className="block h-px flex-1 bg-[rgba(245,246,247,0.16)]" />
         </motion.div>
 
-        {/* --- Meta row ---------------------------------------------------- */}
+        {/* --- Role, tagline, disciplines ---------------------------------- */}
+        {/* All copy stays in one left-hand column. Splitting it into two and
+            floating the disciplines on the right put them directly over the
+            aerofoil's hottest, brightest region, where they measured 3.5:1.
+            One column means one area needs shielding and the rest of the frame
+            is free to be air. */}
         <motion.div
-          className="mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-8"
+          className="mt-9 max-w-[52ch]"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: duration.sectional, ease: ease.entrance, delay: beat.meta }}
@@ -112,7 +130,35 @@ export function Hero() {
           <p className="font-data text-[clamp(11px,1.15vw,14px)] uppercase tracking-[0.3em] text-ink">
             Frontend designer <span className="px-1 text-ink-dim">×</span> AI
           </p>
+          <p
+            data-hero="tagline"
+            className="mt-5 text-[clamp(15px,1.2vw,18px)] leading-[1.65] text-[#C3CAD4]"
+          >
+            {site.tagline}
+          </p>
 
+          {/* Numeral + label, no bordered boxes — the boxes were a chunk of
+              what made the first version feel heavy. */}
+          <ul
+            data-hero="disciplines"
+            className="font-data mt-7 flex flex-wrap gap-x-7 gap-y-3 text-[10px] uppercase tracking-[0.2em] text-[#C3CAD4]"
+          >
+            {disciplines.map((d) => (
+              <li key={d.n} className="flex items-baseline gap-2.5">
+                <span className="font-tower text-[15px] text-livery">{d.n}</span>
+                {d.label}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+
+        {/* --- Actions ------------------------------------------------------ */}
+        <motion.div
+          className="mt-11 flex flex-wrap items-center gap-x-8 gap-y-5"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.sectional, ease: ease.entrance, delay: beat.tail }}
+        >
           <Magnetic>
             <a
               href="#work"
@@ -127,21 +173,36 @@ export function Hero() {
               </span>
             </a>
           </Magnetic>
+          <a
+            href="#contact"
+            className="font-data border-b border-[rgba(245,246,247,0.3)] pb-1 text-[11px] uppercase tracking-[0.2em] text-ink-dim transition-colors duration-200 hover:border-livery hover:text-ink focus-visible:text-ink"
+          >
+            Get in touch
+          </a>
         </motion.div>
       </motion.div>
 
-      {/* --- Corner values ------------------------------------------------ */}
-      {/* Absolute, so they can never add to the section's height. That is what
-          pushed the old timing bar below the fold. */}
+      {/* --- Corner telemetry --------------------------------------------- */}
+      {/* Absolute, so it can never add to the section's height. The air speed
+          and incidence are the actual values driving the canvas — the same rule
+          that removed "38 shipped" and "7 years". */}
       <motion.div
-        className="rail font-data pointer-events-none absolute inset-x-0 bottom-7 flex items-end justify-between text-[10px] uppercase tracking-[0.28em] text-ink-dim"
+        className="rail font-data pointer-events-none absolute inset-x-0 bottom-7 flex items-end justify-between gap-6 text-[10px] uppercase tracking-[0.28em] text-ink-dim"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: duration.sectional, ease: ease.entrance, delay: beat.corner }}
       >
         <ScrollCue reduced={reduced} />
-        <span className="tabular-nums">
-          <SessionTimer />
+        <span className="flex flex-wrap justify-end gap-x-5 tabular-nums">
+          <span>
+            Air <span className="text-ink">{tunnel.kmh}</span> km/h
+          </span>
+          <span className="hidden sm:inline">
+            AoA <span className="text-ink">{tunnel.aoa}</span>°
+          </span>
+          <span className="text-ink">
+            <SessionTimer />
+          </span>
         </span>
       </motion.div>
     </section>
@@ -150,7 +211,7 @@ export function Hero() {
 
 function ScrollCue({ reduced }: { reduced: boolean }) {
   return (
-    <span aria-hidden="true" className="flex items-center gap-3">
+    <span aria-hidden="true" className="flex shrink-0 items-center gap-3">
       Scroll
       <span className="relative block h-5 w-px overflow-hidden bg-[rgba(245,246,247,0.24)]">
         {!reduced && (
