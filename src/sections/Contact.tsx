@@ -1,69 +1,81 @@
+import { Magnetic } from "../components/ui/Magnetic";
 import { liveSocials, site } from "../content/site";
+import { SectionHead } from "../components/ui/SectionHead";
 import { Reveal } from "../motion/Reveal";
 
 /**
- * Contact.
+ * Podium — the night act returns.
  *
- * A link renders only when it points somewhere — earlier versions shipped
- * GitHub / LinkedIn / X as inert spans, which reads as an unfinished mockup.
- * With the URLs still blank, this section is currently just the email.
+ * Deliberately the emptiest section on the page: one enormous line of type and
+ * a single action. Everything before it is dense, so the ending earns its
+ * space.
  */
 export function Contact() {
   const socials = liveSocials();
 
   return (
-    <section id="contact" className="scroll-mt-24 border-t border-line-soft py-24 sm:py-28">
-      <div className="page">
-        <div className="card relative overflow-hidden p-8 sm:p-12">
-          <div aria-hidden="true" className="bloom pointer-events-none absolute inset-x-0 top-0 h-64 opacity-70" />
+    <section
+      id="contact"
+      className="rail relative isolate scroll-mt-24 overflow-hidden bg-carbon pb-24 pt-32 text-ink"
+    >
+      <div aria-hidden="true" className="grid-rule absolute inset-0 opacity-50" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(90%_70%_at_18%_0%,rgba(225,6,0,0.16)_0%,transparent_58%)]"
+      />
+      <div aria-hidden="true" className="grain absolute inset-0 opacity-50" />
 
-          <div className="relative">
-            <p className="label text-muted">Contact</p>
-            <Reveal>
-              <h2 className="mt-4 max-w-[18ch] text-[clamp(26px,3.4vw,40px)] text-fg">
-                Let's build something
-              </h2>
-              <p className="mt-4 max-w-[48ch] text-[16px] leading-[1.7] text-dim">
-                I'm looking for a team where I can do this work properly. If that
-                sounds like yours, say hello.
-              </p>
-            </Reveal>
+      <div className="relative">
+        <SectionHead id="contact" lines={["Let's build", "something fast."]} accentLast className="mb-2" />
 
-            <Reveal delay={0.08}>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {site.email && (
+        <Reveal delay={0.18} className="mt-10 max-w-[54ch]">
+          <p className="text-[clamp(16px,1.5vw,20px)] leading-[1.65] text-ink-dim">
+            {site.availability}. Send the brief — I'll reply with a plan.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.26} className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-6">
+          {site.email && (
+            <Magnetic>
+              <a
+                href={`mailto:${site.email}`}
+                className="group shadow-signal inline-flex items-center gap-3 bg-livery px-8 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-white"
+              >
+                {site.email}
+                <span
+                  aria-hidden="true"
+                  className="font-data inline-block transition-transform duration-200 group-hover:translate-x-1"
+                >
+                  ▸
+                </span>
+              </a>
+            </Magnetic>
+          )}
+
+          {/* A link renders only when it points somewhere. The previous build
+              shipped GitHub / LinkedIn / X as inert <span>s, which reads as an
+              unfinished mockup. */}
+          {socials.length > 0 && (
+            <ul className="font-data flex flex-wrap gap-7 text-[11px] uppercase tracking-[0.18em]">
+              {socials.map((social) => (
+                <li key={social.label}>
                   <a
-                    href={`mailto:${site.email}`}
-                    className="group inline-flex items-center gap-2 rounded-lg bg-white px-4.5 py-2.5 text-[14px] font-medium text-bg transition-opacity duration-200 hover:opacity-90"
-                  >
-                    {site.email}
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-0.5"
-                    >
-                      →
-                    </span>
-                  </a>
-                )}
-
-                {socials.map((social) => (
-                  <a
-                    key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4.5 py-2.5 text-[14px] font-medium text-fg transition-colors duration-200 hover:border-muted"
+                    className="border-b border-[rgba(245,246,247,0.24)] pb-1 text-ink-dim transition-colors duration-200 hover:border-livery hover:text-ink focus-visible:text-ink"
                   >
-                    {social.label}
-                    <span aria-hidden="true" className="text-muted">
-                      ↗
-                    </span>
+                    {social.label} <span aria-hidden="true">↗</span>
                   </a>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Reveal>
+
+        <Reveal delay={0.34}>
+          <div aria-hidden="true" className="checkers mt-20 h-4 w-full opacity-[0.09]" />
+        </Reveal>
       </div>
     </section>
   );
