@@ -112,12 +112,16 @@
     #f2efe9 calc(var(--world-text) * 100%)
   );
 
-  /* --- Type: one variable family, two display voices ------------------- */
-  /* Archivo's wdth axis (62–125) yields an expanded display face and a
-     compressed timing-numeral face from a single file. Body text rides the
-     same family at normal width, so the site loads two families, not three. */
-  --font-display: "Archivo", system-ui, sans-serif;
-  --font-body: "Archivo", system-ui, sans-serif;
+  /* --- Type ------------------------------------------------------------
+     Anybody's wdth axis (50–150) yields an expanded display face and a
+     compressed timing-numeral face from a single file — the same trick Archivo
+     was doing, but Archivo is a neutral grotesque and neutrality was reading as
+     generic. Anybody has the mechanical, motorsport character the rest of the
+     design is built on.
+     Space Grotesk takes body copy: distinctive apertures and a real personality
+     at text sizes, where a display face would be unreadable. */
+  --font-display: "Anybody", system-ui, sans-serif;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
   --font-data: "JetBrains Mono", ui-monospace, monospace;
 
   --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
@@ -169,23 +173,22 @@
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-body);
-    font-variation-settings: "wdth" 100, "wght" 400;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Display face: Archivo held wide and heavy. */
+  /* Display face: Anybody held wide and heavy. */
   .font-display {
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 125, "wght" 800;
+    font-variation-settings: "wdth" 150, "wght" 800;
   }
 
   /* Timing-tower numerals: the same file held narrow — a second display voice
      from zero extra bytes. */
   .font-tower {
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 62, "wght" 700;
+    font-variation-settings: "wdth" 50, "wght" 700;
     font-variant-numeric: tabular-nums;
   }
 
@@ -241,13 +244,18 @@
      A plain `vw` clamp cannot serve both ends: the rail costs 40px on a phone
      and 274px on a laptop, so any factor that fits at 1440 leaves a phone's
      headline visibly short of its own margin. Dividing the *available* width by
-     the measured width-per-em of the longest line (≈6.05 for "KARTHIK" in
-     Archivo at wdth 125 / wght 800) makes one rule fill every screen.
-     tools/verify-align.mjs asserts it never overflows. */
+     the measured width-per-em of the longest line makes one rule fill every
+     screen.
+
+     The divisor is measured, and it is face-specific: "KARTHIK" is 6.78em wide
+     in Anybody at wdth 150 / wght 800, against ~5.86em in the Archivo this
+     replaced. Carrying the old 6.05 across the swap overflowed the rail by
+     ~140px at 1440. 6.95 is that measurement plus margin;
+     tools/verify-align.mjs asserts it never overflows at any width. */
   .monument {
     font-size: clamp(
       44px,
-      calc((100vw - var(--rail-l) - var(--rail-r)) / 6.05),
+      calc((100vw - var(--rail-l) - var(--rail-r)) / 6.95),
       264px
     );
   }
