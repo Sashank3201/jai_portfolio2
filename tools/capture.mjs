@@ -16,6 +16,10 @@ fs.mkdirSync(outDir, { recursive: true });
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 },
+  // Ultrawide only needs the hero and one day-act stop: it exists to catch
+  // layout that drifts above 1560px, which is where the rail bug lived and
+  // where a single 1440 round sees nothing at all.
+  { name: "ultrawide", width: 2560, height: 1440, only: ["01-hero", "04-setup"] },
 ];
 
 /** Each stop is [name, resolver] where resolver returns a scrollY. */
@@ -52,6 +56,7 @@ for (const vp of VIEWPORTS) {
   await new Promise((r) => setTimeout(r, 900));
 
   for (const [name, resolver] of STOPS) {
+    if (vp.only && !vp.only.includes(name)) continue;
     await page.evaluate((fn) => {
       window.scrollTo({ top: eval(`(${fn})`)(), behavior: "instant" });
     }, resolver.toString());

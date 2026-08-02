@@ -47,7 +47,6 @@ const browser = await puppeteer.launch({ args: ["--no-sandbox", "--disable-setui
       workInlineHeight: work?.style.height || "(none)",
       stickyChild: !!work?.querySelector(".sticky"),
       articles: document.querySelectorAll("article").length,
-      speedTrace: document.querySelectorAll("svg path[stroke-linecap='round']").length,
       reticle: !!document.querySelector(".z-\\[400\\]"),
       scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
     };
@@ -57,7 +56,8 @@ const browser = await puppeteer.launch({ args: ["--no-sandbox", "--disable-setui
   check("Ignition is skipped entirely", r.ignition === false);
   check("Work pin falls back to a static grid", r.workInlineHeight === "(none)" && !r.stickyChild, `inline height ${r.workInlineHeight}`);
   check("All work cards still render", r.articles === 4, `${r.articles} articles`);
-  check("Speed trace is absent", r.speedTrace === 0);
+  // The speed-trace assertion was dropped with the component. Keeping it would
+  // have passed forever without testing anything.
   check("Cursor reticle is absent", r.reticle === false);
   check("Smooth scrolling is off", r.scrollBehavior === "auto", r.scrollBehavior);
 

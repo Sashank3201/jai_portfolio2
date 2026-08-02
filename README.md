@@ -30,6 +30,26 @@ shadows — at once. Acts I and III pin themselves to carbon regardless.
 Structure lives in `src/content/sessions.ts`. Motion timing lives in
 `src/motion/tokens.ts` and nowhere else — changing the site's feel is one file.
 
+## The rail
+
+Every rail-aligned element on the page shares one left edge, and `.rail` in
+`src/styles/theme.css` is the only thing that sets it. It is **padding-inline only** —
+no `max-width`, no `mx-auto` — because the timing tower is `position: fixed; left: 0`,
+so content has to be measured from the viewport edge to stay locked to it.
+
+This replaced 15 hand-copied `pl-[210px] pr-16` + `max-w-[1560px]` sites that combined
+three different ways and produced three different left edges above 1560px. At 1440 they
+coincided exactly, so a single-width screenshot round showed nothing wrong while 1920 and
+2560 were visibly broken. `node tools/verify-align.mjs` is the gate: it measures every
+`.rail` content-box edge at 1280/1440/1920/2560 and fails on any spread over 1px.
+
+Apply `.rail` to exactly one element per section. Never split the padding and a width
+constraint across a section/inner-div pair — that pairing was the bug.
+
+The hero's display size is derived from the rail too (`.monument`): available width
+divided by the measured width-per-em of the longest line. A plain `vw` clamp cannot serve
+a 40px rail and a 274px one at once.
+
 ## Content
 
 Everything factual about the person is in **`src/content/site.ts`**. A social link
@@ -89,8 +109,10 @@ Import new exports with `node tools/import-assets.mjs`.
 
 ```bash
 npm test                          # unit + component
-node tools/capture.mjs <label>    # desktop + mobile at 8 real scroll positions
+node tools/verify-align.mjs       # one left edge at 1280/1440/1920/2560
+node tools/verify-motion.mjs      # reduced-motion contract + world-inversion cover
 node tools/verify-a11y.mjs        # focus-ring contrast
+node tools/capture.mjs <label>    # desktop + mobile + ultrawide at real scroll positions
 ```
 
 `tools/capture.mjs` takes **viewport** shots at scroll positions rather than one
