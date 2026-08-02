@@ -12,12 +12,15 @@ import path from "node:path";
 const UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
-// Anybody carries a 50–150 width axis, so one file gives both the expanded
-// monument and the compressed timing numerals — the same trick Archivo was
-// doing, with motorsport character instead of neutrality.
+// Inter across 400–700, plus JetBrains Mono for data.
+//
+// The display-face hunt was the wrong question. Anybody and Archivo were both
+// wide grotesques used at 200px in all-caps, which is a poster, and the brief is
+// a product. Inter at sensible sizes in sentence case is what "clean and
+// minimal" actually looks like — the same family Linear uses, and the reason
+// those sites read as expensive without shouting.
 const FAMILIES = [
-  { css: "Anybody:wdth,wght@50..150,400..900", file: "anybody" },
-  { css: "Space+Grotesk:wght@300..700", file: "space-grotesk" },
+  { css: "Inter:wght@400..700", file: "inter" },
   { css: "JetBrains+Mono:wght@400;500", file: "jetbrains-mono" },
 ];
 
