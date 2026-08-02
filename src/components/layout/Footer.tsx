@@ -4,7 +4,7 @@ export function Footer() {
   const socials = liveSocials();
 
   return (
-    <footer className="bg-carbon px-5 text-ink sm:px-8 lg:pl-[210px] lg:pr-16">
+    <footer className="rail bg-carbon text-ink">
       <div aria-hidden="true" className="checkers h-2 w-full opacity-[0.07]" />
       <div className="font-data flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-[rgba(245,246,247,0.12)] py-7 text-[11px] uppercase tracking-[0.16em] text-ink-dim">
         <div className="flex items-center gap-3">

@@ -63,8 +63,8 @@ export function Divider({ src, alt, caption, className }: Props) {
           this band is the only thing on screen, so the moment when surfaces sit
           at mid-grey — where neither light nor dark text has contrast — is
           never actually visible. tools/verify-motion.mjs asserts exactly that.
-          Left padding clears the fixed timing tower on lg. */}
-      <div className="relative flex h-[118svh] min-h-[420px] flex-col justify-end px-5 pb-6 sm:px-8 lg:pl-[210px] lg:pr-16">
+          The rail keeps the caption on the same left edge as every heading. */}
+      <div className="rail relative flex h-[118svh] min-h-[420px] flex-col justify-end pb-6">
         {caption && (
           // Sticky so the label stays with the image across the long band
           // instead of waiting at the very bottom. Carries its own dark chip:

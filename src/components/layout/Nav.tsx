@@ -31,9 +31,11 @@ export function Nav() {
 
   return (
     <div className="border-b border-rule bg-bg/80 backdrop-blur-xl">
-      <div className="flex items-center justify-between gap-5 px-5 py-3 sm:px-8 lg:pl-[210px] lg:pr-16">
+      <div className="rail flex items-center justify-between gap-5 py-3">
         <a href="#top" className="flex items-center gap-3">
-          <span className="font-display inline-flex h-9 w-9 items-center justify-center bg-livery text-base text-white">
+          {/* Outlined, not a filled red block. With the CTA two elements away,
+              two solid red rectangles in one bar spends the accent twice. */}
+          <span className="font-display inline-flex h-9 w-9 items-center justify-center border border-fg/30 text-base text-fg">
             {site.initials}
           </span>
           {/* Hidden on the narrowest phones: with the CTA and the menu toggle
@@ -125,7 +127,7 @@ export function Nav() {
             transition={{ duration: reduced ? 0.15 : duration.standard, ease: ease.entrance }}
             className="overflow-hidden border-t border-rule md:hidden"
           >
-            <ul className="px-5 py-2 sm:px-8">
+            <ul className="rail py-2">
               {menu.map((session) => (
                 <li key={session.id} className="border-b border-rule last:border-b-0">
                   <a

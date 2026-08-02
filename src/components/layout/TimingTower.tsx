@@ -23,9 +23,13 @@ export function TimingTower() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-40 hidden h-screen w-[186px] flex-col justify-center pl-8 lg:flex"
+      // No padding on the container. The label and every row carry their own
+      // `pl-8` so they share one edge — previously the container was padded 32px
+      // and the rows added another 16, leaving the "SESSION" label hanging left
+      // of its own list.
+      className="pointer-events-none fixed left-0 top-0 z-40 hidden h-screen w-[186px] flex-col justify-center lg:flex"
     >
-      <p className="font-data mb-5 text-[9px] uppercase tracking-[0.34em] text-fg-dim opacity-70">
+      <p className="font-data mb-5 pl-8 text-[9px] uppercase tracking-[0.34em] text-fg-dim opacity-70">
         Session
       </p>
 
@@ -42,7 +46,7 @@ export function TimingTower() {
                 />
               )}
               <div
-                className="flex items-baseline gap-3 py-[7px] pl-4 transition-opacity duration-300"
+                className="flex items-baseline gap-3 py-[7px] pl-8 transition-opacity duration-300"
                 style={{ opacity: isActive ? 1 : 0.42 }}
               >
                 <span
@@ -82,7 +86,8 @@ function LapBar() {
   const scaleY = reduced ? scrollYProgress : smooth;
 
   return (
-    <div className="mt-7 flex items-center gap-3">
+    // pl-8 matches the rows above, so the track sits on the tower's one edge.
+    <div className="mt-7 flex items-center gap-4 pl-8">
       <div className="relative h-[74px] w-[2px] overflow-hidden bg-rule">
         <motion.div
           className="absolute inset-x-0 top-0 h-full origin-top bg-livery"
